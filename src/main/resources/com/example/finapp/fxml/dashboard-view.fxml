@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Button?>
+<BorderPane stylesheets="@../css/dashboard.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.finapp.controller.DashboardController"
+            prefHeight="680.0" prefWidth="950.0" styleClass="main-controller"
+>
+    <!-- Top Navigation & KPI Cards   -->
+    <top>
+        <VBox spacing="16.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets top="20.0" right="20.0" bottom="12.0" left="20.0" />
+            </padding>
+            <children>
+                <Label text="Text Income" styleClass="kpi-title" />
+                <Label fx:id="totalIncomeLabel" text="\$0.00" styleClass="kpi-value" />
+            </children>
+        </VBox>
+        <VBox styleClass="kpi-card, kpi-expense" HBox.hgrow="ALWAYS">
+            <children>
+                <Label text="Total Expenses" styleClass="kpi-title" />
+                <Label fx:id="totalExpenseLabel" text="\$0.00" styleClass="kpi-value" />
+            </children>
+        </VBox>
+        <VBox styleClass="kpi-card, kpi-balance" HBox.hgrow="ALWAYS">
+            <children>
+                <Label text="Net Balance" styleClass="kpi-title" />
+                <Label fx:id="netBalanceLabel" text="\$0.00" styleClass="kpi-value" />
+            </children>
+        </VBox>
+    </top>
+    <center>
+        <HBox spacing="16.0" BorderPane.alignment="CENTER">
+            <padding>
+                <Insets left="20.0" right="20.0"  bottom="12.0" />
+            </padding>
+            <children>
+                <!--       Expense Pie Chart         -->
+                <VBox styleClass="content-card" prefWidth="380.0">
+                    <padding>
+                        <Insets top="12.0" right="12.0" bottom="12.0" left="12.0" />
+                    </padding>
+                    <children>
+                        <Label text="Expenses By Category" styleClass="card-title" />
+                        <PieChart fx:id="expensePieChar" legendSide="BOTTOM" VBox.vgrow="ALWAYS" />
+                    </children>
+                </VBox>
+
+                <!--Transactions Table-->
+                <VBox styleClass="content-card" HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets top="12.0" right="12.0" bottom="12.0" left="12.0" />
+                    </padding>
+
+                    <children>
+                        <Label text="Recent Transaction" styleClass="card-title" />
+                        <TableView fx:id="transactionTable" VBox.vgrow="ALWAYS" >
+                            <columns>
+                                <TableColumn fx:id="colDate" text="Date" prefWidth="110.0" />
+                                <TableColumn fx:id="colDescription" text="Description" prefWidth="180.0" />
+                                <TableColumn fx:id="colCategory" text="Category" prefWidth="110.0" />
+                                <TableColumn fx:id="colAmount" text="Amount ($)" prefWidth="100.0" />
+                            </columns>
+                        </TableView>
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+    </center>
+
+    <!--  Bottom Action Input Bar  -->
+    <bottom>
+        <HBox spacing="10.0" alignment="CENTER_LEFT" BorderPane.alignment="CENTER" >
+            <padding>
+                <Insets top="12.0" right="20.0" bottom="20.0" left="20.0" />
+            </padding>
+            <children>
+                <TextField fx:id="descriptionInput" promptText="Transaction description" HBox.hgrow="ALWAYS" />
+                <TextField fx:id="amountInput" promptText="Amount (e.g. 45.50" prefWidth="140.0" />
+                <ComboBox fx:id="typeComboBox" promptText="Type" prefWidth="110.0" />
+                <ComboBox fx:id="categoryComboBox" promptText="Category" prefWidth="130.0" />
+                <DatePicker fx:id="datePicker" promptText="Date" prefWidth="130.0" />
+                <Button fx:id="addTransactionButton" text="+ Add" onAction="#handleAddTransaction" />
+            </children>
+        </HBox>
+    </bottom>
+</BorderPane>

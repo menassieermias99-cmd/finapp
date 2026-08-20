@@ -1,0 +1,81 @@
+.main-container {
+    -fx-background-color: #f1f5f9;
+    -fx-font-family: 'Segoe UO', Arial, sans-serif;
+}
+
+.title-header{
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+/*KPI cards*/
+.kpi-card{
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-padding: 16px;
+    -fx-border-color: #e2e8f0;
+}
+
+.kpi-title {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64748b;
+    -fx-font-weight: bold;
+}
+
+.kpi-value{
+    -fx-font-size: 24px;
+    -fx-font-wieght: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.kpi-income {
+    -fx-border-left-color: #10b981;
+    -fx-border-left-width: 4px;
+}
+
+.kpi-expense {
+    -fx-border-left-color: #ef4444;
+    -fx-border-left-width: 4px;
+}
+
+.kpi-balance {
+    -fx-border-left-color: #3b82f6;
+    -fx-border-left-width: 4px;
+}
+
+/*Content Panels*/
+.content-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 10px;
+}
+
+.card-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e293b;
+    -fx-padding: 0 0 10px 0;
+}
+
+/* Primary Action Button */
+.btn-accent {
+    -fx-background-color: #0d9488;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6px;
+    -fx-padding: 8px 18px;
+    -fx-cursor: hand;
+}
+
+.btn-accent:hover {
+    -fx-background-color: #0f766e;
+}
+
+
+
+
+
+
