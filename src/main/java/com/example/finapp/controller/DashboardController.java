@@ -99,6 +99,53 @@ public class DashboardController {
 
     @FXML
     private void handleAddTransaction() {
-        System.out.println("Add transaction button clicked.");
+        String description = descriptionInput.getText() == null ? "" : descriptionInput.getText().trim();
+        String amountText = amountInput.getText() == null ? "" : amountInput.getText().trim();
+        String type = typeComboBox.getValue();
+        String category = categoryComboBox.getValue();
+        LocalDate date = datePicker.getValue();
+
+        // Validate my description
+        if (description.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Validation Error", "Please enter a description.");
+            return;
+        }
+
+        //Validate numeric amount
+        double amount;
+        try {
+            amount = Double.parseDouble(amountText);
+            if (amount <= 0) {
+                showAlert(Alert.AlertType.WARNING, "Validation Error", "Amount must be greater than 0.");
+                return;
+            }
+        } catch (NumberFormatException e) {
+            showAlert(Alert.AlertType.WARNING, "Validation Error", "Please enter a valid numeric amount (e.g. 45.50).");
+            return;
+        }
+
+        // Validate dropdowns & date
+        if (type == null || category == null || date == null) {
+            showAlert(Alert.AlertType.WARNING, "Validation Error", "Please select a type, category, and date.");
+        }
+
+        // Create and prepend new transactions
+        Transaction newTransaction = new Transaction(date, description, category, type, amount);
+        transactions.add(0, newTransaction);
+
+        //Refresh dashboard stats and clear form inputs
+        updateDashboard();
+
+        descriptionInput.clear();
+        amountInput.clear();
+        datePicker.setValue(LocalDate.now());
+    }
+
+    private void showAlert(Alert.AlertType alertType, String title, String content) {
+        Alert alert = new Alert(alertType);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 }
