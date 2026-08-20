@@ -55,7 +55,7 @@
                     </padding>
                     <children>
                         <Label text="Expenses By Category" styleClass="card-title" />
-                        <PieChart fx:id="expensePieChar" legendSide="BOTTOM" VBox.vgrow="ALWAYS" />
+                        <PieChart fx:id="expensePieChart" legendSide="BOTTOM" VBox.vgrow="ALWAYS" />
                     </children>
                 </VBox>
 
