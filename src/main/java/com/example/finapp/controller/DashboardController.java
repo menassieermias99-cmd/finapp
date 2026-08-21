@@ -14,6 +14,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.stage.FileChooser;
 
 import java.io.File;
@@ -22,6 +23,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class DashboardController {
@@ -253,6 +255,7 @@ public class DashboardController {
         // Validate dropdowns & date
         if (type == null || category == null || date == null) {
             showAlert(Alert.AlertType.WARNING, "Validation Error", "Please select a type, category, and date.");
+            return;
         }
 
         // Create and prepend new transactions
@@ -316,5 +319,80 @@ public class DashboardController {
     private String escapeCsv(String text) {
         if (text == null) return "";
         return text.replace("\"", "\"\"");
+    }
+    @FXML
+    public void handleShowAddDialog() {
+        // 1. Create custom dialog
+        Dialog<Transaction> dialog = new Dialog<>();
+        dialog.setTitle("Add New Transaction");
+        dialog.setHeaderText("Enter transaction details");
+
+        // 2. Set button types
+        ButtonType saveButtonType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
+
+        // 3. Create input controls
+        DatePicker datePicker = new DatePicker(LocalDate.now());
+        TextField txtDescription = new TextField();
+        txtDescription.setPromptText("e.g. Grocery Store");
+
+        ComboBox<String> cmbCategory = new ComboBox<>();
+        cmbCategory.getItems().addAll("Salary","Food", "Rent", "Utilities", "Others");
+        cmbCategory.getSelectionModel().selectFirst();
+
+        ComboBox<String> cmbType = new ComboBox<>();
+        cmbType.getItems().addAll("Income", "Expense");
+        cmbType.getSelectionModel().select("Expense");
+
+        TextField txtAmount = new TextField();
+        txtAmount.setPromptText("e.g. 45.50");
+
+        //4. Lay out form fields in a grid
+        GridPane grid = new GridPane();
+        grid.setHgap(10);
+        grid.setVgap(10);
+        grid.setStyle("-fx-padding: 20px;");
+
+        grid.add(new Label("Date:"), 0, 0);
+        grid.add(datePicker, 1, 0);
+        grid.add(new Label("Description: "), 0, 1 );
+        grid.add(txtDescription, 1, 1);
+        grid.add(new Label("Category: "), 0,2);
+        grid.add(cmbCategory, 1, 2);
+        grid.add(new Label("Type: "), 0, 3);
+        grid.add(cmbType,1 ,3);
+        grid.add(new Label("Amount ($): "), 0, 4);
+        grid.add(txtAmount,1 ,4);
+
+        dialog.getDialogPane().setContent(grid);
+
+        // 5. Convert user input into a transaction object on save click
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == saveButtonType) {
+                try {
+                    LocalDate date = datePicker.getValue();
+                    String desc = txtDescription.getText().trim();
+                    String category = cmbCategory.getValue();
+                    String type = cmbType.getValue();
+
+                    double amount = Double.parseDouble(txtAmount.getText().trim());
+
+                    if (desc.isEmpty()) return null;
+
+                    return new Transaction(date, desc, category, type, amount);
+                }catch (NumberFormatException e) {
+                    showAlert(Alert.AlertType.ERROR, "Invalid Input", "Please enter a valid numeric amount.");
+                    return null;
+                }
+            }
+            return null;
+        });
+
+        // 6. Show dialog and handle result
+        Optional<Transaction> result = dialog.showAndWait();
+        result.ifPresent(transaction -> {
+            transactions.add(transaction); // Updates TableView automatically
+            updateDashboard(); // Recalculates total KPIs and charts
+        });
     }
 }

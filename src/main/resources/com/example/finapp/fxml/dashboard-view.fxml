@@ -70,7 +70,9 @@
                         <HBox spacing="10.0" alignment="CENTER_LEFT">
                             <TextField fx:id="txtSearch" promptText="Search description or category ..." HBox.hgrow="ALWAYS" />
                             <ComboBox fx:id="cmbCategoryFilter" prefWidth="150.0" promptText="All Categories" />
+                            <Button text="+ Add Transaction" onAction="#handleShowAddDialog" style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;" />
                             <Button text="Export CSV" onAction="#handleExportCsv" style="-fx-background-color: #10b981; -fx-text-fil: white; -fx-font-weight: bold;" />
+
                         </HBox>
                         <Label text="Recent Transaction" styleClass="card-title" />
                         <TableView fx:id="transactionTable" VBox.vgrow="ALWAYS" >
