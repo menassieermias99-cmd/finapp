@@ -80,7 +80,7 @@
                                 <TableColumn fx:id="colDate" text="Date" prefWidth="110.0" />
                                 <TableColumn fx:id="colDescription" text="Description" prefWidth="180.0" />
                                 <TableColumn fx:id="colCategory" text="Category" prefWidth="110.0" />
-                                <TableColumn fx:id="colAmount" text="Amount ($)" prefWidth="100.0" />
+                                <TableColumn fx:id="colAmount" text="Amount (Br)" prefWidth="100.0" />
                                 <TableColumn fx:id="colAction" text="Action" prefWidth="70.0" />
                             </columns>
                         </TableView>
