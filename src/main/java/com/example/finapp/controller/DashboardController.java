@@ -3,12 +3,23 @@ package com.example.finapp.controller;
 import com.example.finapp.model.Transaction;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.*;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextField;
+import javafx.stage.FileChooser;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -18,6 +29,9 @@ public class DashboardController {
     @FXML private Label totalIncomeLabel;
     @FXML private Label totalExpenseLabel;
     @FXML private Label netBalanceLabel;
+
+    @FXML private TextField txtSearch;
+    @FXML private ComboBox<String> cmbCategoryFilter;
 
     @FXML private PieChart expensePieChart;
     @FXML private TableView<Transaction> transactionTable;
@@ -34,6 +48,7 @@ public class DashboardController {
     @FXML private DatePicker datePicker;
 
     private final ObservableList<Transaction> transactions = FXCollections.observableArrayList();
+    private FilteredList<Transaction> filteredData;
 
     @FXML
     public void initialize() {
@@ -51,8 +66,6 @@ public class DashboardController {
         colDescription.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().description()));
         colCategory.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().category()));
         colAmount.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().amount()));
-
-        transactionTable.setItems(transactions);
 
         // Format Amount Column with Currency + Color (+  $3,500.00 / -$145.50)
 
@@ -146,6 +159,24 @@ public class DashboardController {
                 }
             }
         });
+
+        // 1. Populate category dropdown options
+        cmbCategoryFilter.getItems().addAll("All Categories", "Salary", "Food", "Rent", "Utilities");
+        cmbCategoryFilter.getSelectionModel().selectFirst();
+
+        // 2.Wrap ObsevableList in a FilteredList(default predicate matches everything)
+        filteredData = new FilteredList<>(transactions, p -> true);
+
+        // 3. Attach listeners to update predicate whenever search text or category changes
+        txtSearch.textProperty().addListener((observable, oldValue, newValue) -> applyFilter());
+        cmbCategoryFilter.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter());
+
+        // 4. Wrap FilteredList in a SortedList to preserve TableView column sorting
+        SortedList<Transaction> sortedData = new SortedList<>(filteredData);
+        sortedData.comparatorProperty().bind(transactionTable.comparatorProperty());
+
+        // 5. Set table items to the sorted/filtered data list
+        transactionTable.setItems(sortedData);
 
         // Load mock dataset and refresh dashboard stats
         loadMockData();
@@ -242,5 +273,48 @@ public class DashboardController {
         alert.setHeaderText(null);
         alert.setContentText(content);
         alert.showAndWait();
+    }
+
+    private void applyFilter() {
+        String searchText = txtSearch.getText() == null ? "" : txtSearch.getText().toLowerCase().trim();
+        String selectedCategory = cmbCategoryFilter.getValue();
+
+        filteredData.setPredicate(transaction -> {
+           // Category Filter Check
+           boolean matchesCategory = selectedCategory == null || selectedCategory.equals("All Categories") || transaction.category().equalsIgnoreCase(selectedCategory);
+
+           // Search Keyword check (description or category)
+            boolean matchesSearch = searchText.isEmpty() || transaction.description().toLowerCase().contains(searchText) || transaction.category().toLowerCase().contains(searchText);
+
+            return matchesCategory && matchesSearch;
+        });
+    }
+
+    @FXML
+    private void handleExportCsv() {
+        // 1. Configure FileChooser save dialog
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Export Transaction to CSV");
+        fileChooser.setInitialFileName("transactions_export.csv");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files (*.csv)", "*.csv"));
+
+        File file = fileChooser.showSaveDialog(transactionTable.getScene().getWindow());
+
+        if (file != null) {
+            try (PrintWriter writer = new PrintWriter(new FileWriter(file))){
+                writer.println("Date,Description,Category,Type,Amount");
+
+                for (Transaction t: transactionTable.getItems()){
+                    writer.printf("%s,\"%s\",\"%s\",\"%s\", %.2f%n", t.date(), escapeCsv(t.description()), escapeCsv(t.category()), escapeCsv(t.type()), t.amount());
+                }
+            } catch (IOException e) {
+                showAlert(Alert.AlertType.ERROR, "Export Failed", "Error saving file: " + e.getMessage());
+            }
+        }
+    }
+
+    private String escapeCsv(String text) {
+        if (text == null) return "";
+        return text.replace("\"", "\"\"");
     }
 }
