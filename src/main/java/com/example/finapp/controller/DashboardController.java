@@ -6,7 +6,8 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.chart.PieChart;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
 
 import java.time.LocalDate;
 import java.util.Map;
@@ -24,6 +25,7 @@ public class DashboardController {
     @FXML private TableColumn<Transaction, String> colDescription;
     @FXML private TableColumn<Transaction, String> colCategory;
     @FXML private TableColumn<Transaction, Double> colAmount;
+    @FXML private TableColumn<Transaction, Void> colAction;
 
     @FXML private TextField descriptionInput;
     @FXML private TextField amountInput;
@@ -44,13 +46,106 @@ public class DashboardController {
 
         datePicker.setValue(LocalDate.now());
 
-        // Bind TableView columns to Transaction record fields
-        colDate.setCellValueFactory(new PropertyValueFactory<>("date"));
-        colDescription.setCellValueFactory(new PropertyValueFactory<>("description"));
-        colCategory.setCellValueFactory(new PropertyValueFactory<>("category"));
-        colAmount.setCellValueFactory(new PropertyValueFactory("amount"));
+        // Replace Property value factory with type-safe record accessor lambdas
+        colDate.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().date()));
+        colDescription.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().description()));
+        colCategory.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().category()));
+        colAmount.setCellValueFactory(cell -> new SimpleObjectProperty<>(cell.getValue().amount()));
 
         transactionTable.setItems(transactions);
+
+        // Format Amount Column with Currency + Color (+  $3,500.00 / -$145.50)
+
+        colAmount.setCellFactory(column -> new TableCell<Transaction, Double>() {
+            @Override
+            protected void updateItem(Double amount, boolean empty) {
+                super.updateItem(amount, empty);
+
+                if(empty || amount == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    // Access the current row's transaction
+                    Transaction item = getTableView().getItems().get(getIndex());
+                    boolean isIncome = "Income".equalsIgnoreCase(item.type());
+
+                    if (isIncome) {
+                        setText(String.format("+$%.2f", amount));
+                        setStyle("-fx-text-fill: #10b981; -fx-font-weight: bold; -fx-alignment: CENTER-RIGHT;");
+                    } else {
+                        setText(String.format("-$%.2f", amount));
+                        setStyle("-fx-text-fill: #ef4444; -fx-font-weight: bold; -fx-alignment: CENTER-RIGHT;");
+                    }
+                }
+            }
+        });
+
+        colCategory.setCellFactory(column -> new TableCell<Transaction, String>() {
+            private final Label badge = new Label();
+
+            @Override
+            protected void updateItem(String category, boolean empty) {
+                super.updateItem(category, empty);
+
+                if (empty || category == null) {
+                    setGraphic(null);
+                } else {
+                    badge.setText(category);
+
+                    String bgColor = "#f1f5f9";
+                    String textColor = "#475569";
+
+                    switch (category.toLowerCase()){
+                        case "salary" -> { bgColor = "#d1fae5"; textColor = "#065f46"; }
+                        case "food" -> { bgColor = "#fef3c7"; textColor = "#92400e"; }
+                        case "rent" -> { bgColor = "#fee2e2"; textColor = "#991b1b"; }
+                        case "utilities" -> { bgColor = "#e0f2fe"; textColor = "#075985"; }
+                    }
+
+                    badge.setStyle(String.format(
+                            "-fx-padding: 3px 10px; -fx-background-radius: 12px; -fx-font-weight: bold; -fx-background-color: %s; -fx-text-fill: %s;", bgColor, textColor
+                    ));
+
+                    setGraphic(badge);
+                }
+            }
+        });
+
+        colAction.setCellFactory(column -> new TableCell<Transaction, Void>() {
+           private final Button deleteButton = new Button("✕");
+
+            {
+                // Styling the delete button =
+                deleteButton.setStyle(
+                        """
+                       -fx-background-color: #fee2e2;
+                       -fx-text-fill: #ef4444;
+                       -fx-font-weight: bold;
+                       -fx-border-color: #fca5a5;
+                       -fx-border-radius: 4px;
+                       -fx-background-radius: 4px;
+                       -fx-padding: 2px 8px;
+                       -fx-cursor: hand;
+                        """
+                );
+
+                deleteButton.setOnAction(
+                        event -> {
+                            Transaction transaction = getTableView().getItems().get(getIndex());
+                            transactions.remove(transaction);
+                            updateDashboard();
+                        });
+            }
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(deleteButton);
+                }
+            }
+        });
 
         // Load mock dataset and refresh dashboard stats
         loadMockData();

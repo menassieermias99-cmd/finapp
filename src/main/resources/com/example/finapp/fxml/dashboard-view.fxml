@@ -73,6 +73,7 @@
                                 <TableColumn fx:id="colDescription" text="Description" prefWidth="180.0" />
                                 <TableColumn fx:id="colCategory" text="Category" prefWidth="110.0" />
                                 <TableColumn fx:id="colAmount" text="Amount ($)" prefWidth="100.0" />
+                                <TableColumn fx:id="colAction" text="Action" prefWidth="70.0" />
                             </columns>
                         </TableView>
                     </children>
@@ -89,7 +90,7 @@
             </padding>
             <children>
                 <TextField fx:id="descriptionInput" promptText="Transaction description" HBox.hgrow="ALWAYS" />
-                <TextField fx:id="amountInput" promptText="Amount (e.g. 45.50" prefWidth="140.0" />
+                <TextField fx:id="amountInput" promptText="Amount (e.g. 45.50)" prefWidth="140.0" />
                 <ComboBox fx:id="typeComboBox" promptText="Type" prefWidth="110.0" />
                 <ComboBox fx:id="categoryComboBox" promptText="Category" prefWidth="130.0" />
                 <DatePicker fx:id="datePicker" promptText="Date" prefWidth="130.0" />
